@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Jf5aawgBNVlCHz3Rw+NgoUhvKprJZ9FII+Ke7vcJs2U='; style-src 'sha256-hmrWZmCp723YYt56vzekkWNWEEH35nYEQq3k4Grt+y4='; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Eval Atlas · 访问</title>
+<style>:root {
+  color-scheme: light;
+  font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  color: #18362b;
+  background: #f5f7f2;
+  font-size: 16px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+a { color: #1b694e; text-underline-offset: .23em; }
+header { background: #fbfcf8; border-bottom: 1px solid #dce6db; }
+.bar {
+  width: min(1060px, calc(100% - 40px));
+  min-height: 68px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brand { font-size: 1.2rem; font-weight: 750; letter-spacing: -.04em; text-decoration: none; color: #18362b; }
+button, input { font: inherit; }
+button {
+  background: #205d46;
+  color: white;
+  border: 1px solid #205d46;
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+button:disabled { opacity: .65; cursor: wait; }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid #69852b;
+  outline-offset: 3px;
+}
+#lock { background: transparent; color: #245542; }
+.gate {
+  max-width: 480px;
+  margin: clamp(45px, 12vh, 145px) auto 35px;
+  width: calc(100% - 40px);
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #d7e4d8;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 15px 43px #173b2310;
+}
+h1 { font-size: clamp(1.7rem, 4vw, 2.42rem); letter-spacing: -.045em; margin: 0 0 12px; line-height: 1.26; }
+h2 { font-size: 1.14rem; margin: 0; line-height: 1.5; }
+p { color: #4e6055; line-height: 1.75; margin: 8px 0 18px; }
+label { display: block; margin: 20px 0 5px; font-weight: 650; }
+input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #b9caba;
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 8px 11px;
+  background: white;
+  color: #17392d;
+}
+#unlock-form button { margin-top: 12px; width: 100%; }
+#unlock-status { min-height: 1.6em; margin-bottom: 0; }
+nav, main { width: min(1000px, calc(100% - 40px)); margin: auto; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-top: 12px; border-bottom: 1px solid #d7e4d8; }
+nav a { color: #3f604f; text-decoration: none; padding: 9px 0; }
+nav a[aria-current] { color: #164e3b; border-bottom: 3px solid #2c7559; font-weight: 650; }
+main { padding: clamp(24px, 5vw, 48px) 0 70px; outline: none; }
+.intro { max-width: 740px; font-size: 1.04rem; }
+.lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card, .lesson-block, .exercise { padding: 18px 22px; background: #fff; border: 1px solid #dce6da; border-radius: 12px; }
+.card p, .lesson-block p, .exercise p { margin-bottom: 0; }
+.lesson-block, .exercise, .lab-link { margin-top: 13px; }
+.exercise { background: #e9f2e9; }
+summary { cursor: pointer; font-weight: 650; }
+.references { padding-left: 1.2em; line-height: 1.9; }
+table { width: min(640px, 100%); table-layout: fixed; border-spacing: 6px; text-align: center; }
+caption { text-align: left; font-weight: 650; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 15px 0; }
+.results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(640px, 100%); }
+.results div { background: #e9f2e7; border-radius: 8px; padding: 12px; }
+.results b, .results span { display: block; }
+.results b { font-size: 1.28rem; }
+.results span { font-size: .87rem; }
+@media (max-width: 540px) {
+  .lessons { grid-template-columns: 1fr; }
+  .card, .lesson-block, .exercise { padding: 15px; }
+  th { font-size: .8rem; }
+  table input { padding: 4px; }
+}
+
+</style>
+</head>
+<body>
+<header><div class="bar"><a id="home" class="brand" href="#home">Eval Atlas</a><button type="button" id="lock" hidden>锁定</button></div></header>
+<section class="gate" id="gate" aria-labelledby="gate-title">
+  <h1 id="gate-title">解锁课程</h1>
+  <p>输入访问密码，解锁项目案例、练习和岗位资料。</p>
+  <form id="unlock-form">
+    <label for="password">访问密码</label>
+    <input id="password" type="password" autocomplete="current-password" required maxlength="128">
+    <button type="submit">解锁</button>
+    <p id="unlock-status" role="status"></p>
+  </form>
+  <noscript><p>启用 JavaScript 后可以解锁课程。</p></noscript>
+</section>
+<nav id="course-navigation" aria-label="课程专题" hidden></nav>
+<main id="course" tabindex="-1" hidden></main>
+<script id="encrypted-course" type="application/json">{"version":1,"salt":"Ml4vDiGTLnlKcA/mkbKBfw==","iv":"+ciAOU+k2MqDalOw","ciphertext":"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"}</script>
+<script>(() => {
+  'use strict';
+
+  const gate = document.querySelector('#gate');
+  const form = document.querySelector('#unlock-form');
+  const password = document.querySelector('#password');
+  const status = document.querySelector('#unlock-status');
+  const main = document.querySelector('#course');
+  const navigation = document.querySelector('#course-navigation');
+  const lock = document.querySelector('#lock');
+  const home = document.querySelector('#home');
+  const encoder = new TextEncoder();
+  let course;
+
+  function element(tag, text, className) {
+    const item = document.createElement(tag);
+    if (text) item.textContent = text;
+    if (className) item.className = className;
+    return item;
+  }
+
+  function sectionLink(id, label) {
+    const link = element('a', label);
+    link.href = id ? '#' + id : '#home';
+    return link;
+  }
+
+  function navigate() {
+    if (!course) return;
+    const requested = location.hash.slice(1);
+    const lesson = course.sections.find(item => item.id === requested);
+    main.replaceChildren();
+    for (const link of navigation.querySelectorAll('a')) {
+      if (link.hash === (lesson || requested === 'lab' ? '#' + requested : '#home')) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    }
+    if (lesson) renderLesson(lesson);
+    else if (requested === 'lab') renderLab();
+    else renderOverview();
+    document.title = lesson ? lesson.name + ' · Eval Atlas' : course.title;
+    main.focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  }
+
+  function renderOverview() {
+    main.append(element('h1', course.title), element('p', course.intro, 'intro'));
+    const list = element('div', '', 'lessons');
+    for (const lesson of course.sections) {
+      const card = element('article', '', 'card');
+      const title = element('h2');
+      title.append(sectionLink(lesson.id, lesson.name));
+      card.append(title, element('p', lesson.title));
+      list.append(card);
+    }
+    const lab = element('article', '', 'card lab-link');
+    const title = element('h2');
+    title.append(sectionLink('lab', course.lab.title));
+    lab.append(title, element('p', course.lab.intro));
+    main.append(list, lab);
+  }
+
+  function renderLesson(lesson) {
+    main.append(element('h1', lesson.title), element('p', lesson.intro, 'intro'));
+    for (const [title, body] of lesson.blocks) {
+      const block = element('section', '', 'lesson-block');
+      block.append(element('h2', title), element('p', body));
+      main.append(block);
+    }
+    const exercise = element('details', '', 'exercise');
+    exercise.append(element('summary', '自测　' + lesson.question), element('p', lesson.answer));
+    const references = element('ul', '', 'references');
+    for (const [label, href] of lesson.references) {
+      const url = new URL(href);
+      if (url.protocol !== 'https:') continue;
+      const link = element('a', label);
+      link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const item = element('li');
+      item.append(link);
+      references.append(item);
+    }
+    main.append(exercise, references);
+  }
+
+  function renderLab() {
+    main.append(element('h1', course.lab.title), element('p', course.lab.intro, 'intro'));
+    const table = element('table');
+    const caption = element('caption', '人工金标 × 机评');
+    const head = table.createTHead().insertRow();
+    for (const name of ['金标', '机评通过', '机评失败', '机评未知']) {
+      const cell = element('th', name);
+      cell.scope = 'col';
+      head.append(cell);
+    }
+    const inputs = [];
+    const body = table.createTBody();
+    for (const row of ['通过', '失败']) {
+      const tableRow = body.insertRow();
+      const label = element('th', row);
+      label.scope = 'row';
+      tableRow.append(label);
+      for (const prediction of ['通过', '失败', '未知']) {
+        const field = element('input');
+        field.type = 'number';
+        field.min = '0';
+        field.max = '100000';
+        field.step = '1';
+        field.setAttribute('aria-label', '金标' + row + '，机评' + prediction);
+        tableRow.insertCell().append(field);
+        inputs.push(field);
+      }
+    }
+    table.prepend(caption);
+    const buttons = element('div', '', 'actions');
+    const baseline = element('button', '初始样本');
+    const abstain = element('button', '错题改为未知');
+    buttons.append(baseline, abstain);
+    const results = element('div', '', 'results');
+    results.setAttribute('aria-live', 'polite');
+    const percent = (a, b) => b ? (100 * a / b).toFixed(1) + '%' : '—';
+
+    function calculate() {
+      const values = inputs.map(input => input.valueAsNumber);
+      if (!values.every(value => Number.isInteger(value) && value >= 0 && value <= 100000)) {
+        results.textContent = '每格输入 0 至 100000 的整数。';
+        return;
+      }
+      const [tp, fn, unjudgedPositive, fp, tn, unjudgedNegative] = values;
+      const judged = tp + fn + fp + tn;
+      const metrics = [
+        ['覆盖率', percent(judged, judged + unjudgedPositive + unjudgedNegative)],
+        ['已判 F1', percent(2 * tp, 2 * tp + fp + fn)],
+        ['全量正例召回', percent(tp, tp + fn + unjudgedPositive)]
+      ];
+      results.replaceChildren();
+      for (const [label, value] of metrics) {
+        const block = element('div');
+        block.append(element('b', value), element('span', label));
+        results.append(block);
+      }
+    }
+
+    function populate(values) {
+      inputs.forEach((field, index) => { field.value = String(values[index]); });
+      calculate();
+    }
+
+    for (const input of inputs) input.addEventListener('input', calculate);
+    baseline.addEventListener('click', () => populate(course.lab.baseline));
+    abstain.addEventListener('click', () => populate(course.lab.abstain));
+    populate(course.lab.baseline);
+    main.append(table, buttons, results);
+  }
+
+  function decode(value) {
+    return Uint8Array.from(atob(value), character => character.charCodeAt(0));
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!crypto.subtle) {
+      status.textContent = '请通过 HTTPS 打开页面后重试。';
+      return;
+    }
+    const submit = form.querySelector('button');
+    submit.disabled = true;
+    status.textContent = '正在解锁…';
+    const input = encoder.encode(password.value);
+    password.value = '';
+    try {
+      const payload = JSON.parse(document.querySelector('#encrypted-course').textContent);
+      if (payload.version !== 1) throw new Error('Unsupported version');
+      const material = await crypto.subtle.importKey('raw', input, 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({
+        name: 'PBKDF2', hash: 'SHA-256', salt: decode(payload.salt), iterations: 600000
+      }, material, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+      const plain = await crypto.subtle.decrypt({
+        name: 'AES-GCM', iv: decode(payload.iv), additionalData: encoder.encode('eval-atlas:1')
+      }, key, decode(payload.ciphertext));
+      course = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(plain));
+      new Uint8Array(plain).fill(0);
+      navigation.append(sectionLink('home', '课程总览'));
+      for (const lesson of course.sections) navigation.append(sectionLink(lesson.id, lesson.name));
+      navigation.append(sectionLink('lab', '算法实验'));
+      gate.hidden = true;
+      navigation.hidden = false;
+      main.hidden = false;
+      lock.hidden = false;
+      navigate();
+    } catch {
+      status.textContent = '未能解锁。请检查密码后重试。';
+      password.focus();
+    } finally {
+      input.fill(0);
+      submit.disabled = false;
+    }
+  });
+  home.addEventListener('click', () => { if (course && location.hash === '#home') navigate(); });
+  window.addEventListener('hashchange', navigate);
+  lock.addEventListener('click', () => location.reload());
+})();
+
+</script>
+</body>
+</html>
